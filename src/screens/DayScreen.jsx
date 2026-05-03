@@ -4,7 +4,7 @@ import { workouts, WEEK_COLORS } from '../data/workouts.js'
 import { useWorkoutProgress } from '../hooks/useWorkoutProgress.js'
 import ExerciseCard from '../components/ExerciseCard.jsx'
 import StretchCard from '../components/StretchCard.jsx'
-import DayCompleteOverlay from '../components/DayCompleteOverlay.jsx'
+import { triggerMeltRebirth } from '../utils/burst.js'
 
 function SectionLabel({ children }) {
   return (
@@ -204,8 +204,7 @@ export default function DayScreen() {
   const workout = workouts.find(w => w.day === day)
   const rightPanelRef = useRef(null)
   const touchStartX = useRef(null)
-  const [showComplete, setShowComplete] = useState(false)
-  const wasCompleteRef = useRef(null)
+  const completedFiredRef = useRef(false)
 
   const {
     isSetChecked,
@@ -217,8 +216,7 @@ export default function DayScreen() {
 
   useEffect(() => {
     if (rightPanelRef.current) rightPanelRef.current.scrollTop = 0
-    wasCompleteRef.current = null
-    setShowComplete(false)
+    completedFiredRef.current = false
   }, [day])
 
   if (!workout) {
@@ -250,15 +248,14 @@ export default function DayScreen() {
 
   const complete = isDayComplete(day)
 
-  // Detect workout just completed
   const handleToggle = (eIdx, sIdx) => {
     const wasDone = isDayComplete(day)
     toggleSet(day, eIdx, sIdx)
-    if (!wasDone) {
+    if (!wasDone && !completedFiredRef.current) {
       setTimeout(() => {
         if (isDayComplete(day)) {
-          wasCompleteRef.current = true
-          setShowComplete(true)
+          completedFiredRef.current = true
+          triggerMeltRebirth(color, day, workout.weekName)
         }
       }, 30)
     }
@@ -282,15 +279,6 @@ export default function DayScreen() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {showComplete && (
-        <DayCompleteOverlay
-          day={day}
-          color={color}
-          weekName={workout.weekName}
-          onDismiss={() => setShowComplete(false)}
-        />
-      )}
-
       {/* ── FULL-WIDTH PROGRESS HEADER ── */}
       <WorkoutHeader
         workout={workout}

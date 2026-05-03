@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { triggerBurst } from '../utils/burst.js'
+import { triggerShockwave } from '../utils/burst.js'
 
 export default function CheckboxRow({ count, dayNum, exIdx, isChecked, onToggle, color }) {
   const [animating, setAnimating] = useState(null)
@@ -8,7 +8,7 @@ export default function CheckboxRow({ count, dayNum, exIdx, isChecked, onToggle,
   const handleToggle = (setIdx) => {
     const willCheck = !isChecked(setIdx)
     if (willCheck && btnRefs.current[setIdx]) {
-      triggerBurst(btnRefs.current[setIdx], color)
+      triggerShockwave(btnRefs.current[setIdx], color)
     }
     setAnimating(setIdx)
     setTimeout(() => setAnimating(null), 420)
